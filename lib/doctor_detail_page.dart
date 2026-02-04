@@ -1,48 +1,87 @@
 import 'package:flutter/material.dart';
 
-class DoctorDetailPage extends StatelessWidget {
+class DoctorDetailPage extends StatefulWidget {
   final Map<String, String> doctor;
 
   const DoctorDetailPage({super.key, required this.doctor});
 
   @override
+  State<DoctorDetailPage> createState() => _DoctorDetailPageState();
+}
+
+class _DoctorDetailPageState extends State<DoctorDetailPage> {
+  final nameController = TextEditingController();
+  final dateController = TextEditingController();
+
+  @override
   Widget build(BuildContext context) {
+    final doctor = widget.doctor;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Detail Dokter")),
+      appBar: AppBar(title: const Text("Booking Dokter")),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             CircleAvatar(
-              radius: 60,
-              backgroundColor: Colors.blue.shade100,
-              child: const Icon(Icons.local_hospital, size: 50),
+              radius: 50,
+              child: const Icon(Icons.local_hospital, size: 40),
+            ),
+
+            const SizedBox(height: 16),
+
+            Text(
+              doctor["name"] ?? "",
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 24),
 
-            Text(
-              doctor["name"] ?? "",
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            // Name Input
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: "Nama Pasien",
+                border: OutlineInputBorder(),
+              ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
 
-            Text(
-              doctor["specialist"] ?? "",
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            // Date Input
+            TextField(
+              controller: dateController,
+              decoration: const InputDecoration(
+                labelText: "Tanggal Booking",
+                border: OutlineInputBorder(),
+              ),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
-            ElevatedButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Booking Success!")),
-                );
-              },
-              child: const Text("Book Now"),
+            // Book Now Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  final name = nameController.text;
+                  final date = dateController.text;
+
+                  if (name.isEmpty || date.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Semua field harus diisi")),
+                    );
+                    return;
+                  }
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Booking berhasil untuk $name pada $date"),
+                    ),
+                  );
+                },
+                child: const Text("Submit Booking"),
+              ),
             ),
           ],
         ),
