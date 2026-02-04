@@ -13,6 +13,8 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
   final nameController = TextEditingController();
   final dateController = TextEditingController();
 
+  List<Map<String, String>> bookings = [];
+
   @override
   Widget build(BuildContext context) {
     final doctor = widget.doctor;
@@ -60,8 +62,8 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
               onTap: () async {
                 DateTime? pickedDate = await showDatePicker(
                   context: context,
-                  initialDate: DateTime.now(),
-                  firstDate: DateTime(2024),
+                  initialDate: DateTime(2026),
+                  firstDate: DateTime(2026),
                   lastDate: DateTime(2030),
                 );
 
@@ -93,6 +95,13 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
                     return;
                   }
 
+                  setState(() {
+                    bookings.add({"name": name, "date": date});
+                  });
+
+                  nameController.clear();
+                  dateController.clear();
+
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text("Booking berhasil untuk $name pada $date"),
@@ -100,6 +109,40 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
                   );
                 },
                 child: const Text("Submit Booking"),
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            const Text(
+              "Riwayat Booking",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 10),
+
+            Expanded(
+              child: ListView.builder(
+                itemCount: bookings.length,
+                itemBuilder: (context, index) {
+                  final item = bookings[index];
+
+                  return Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.history),
+                      title: Text(item["name"]!),
+                      subtitle: Text(item["date"]!),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () {
+                          setState(() {
+                            bookings.removeAt(index);
+                          });
+                        },
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
