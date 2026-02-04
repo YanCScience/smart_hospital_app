@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'doctor_detail_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -75,7 +76,13 @@ class HomePage extends StatelessWidget {
                   // Button
                   ElevatedButton(
                     onPressed: () {
-                      print("Booking ${doctor["name"]}");
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              DoctorDetailPage(doctor: doctor),
+                        ),
+                      );
                     },
                     child: const Text("Book"),
                   ),
