@@ -51,10 +51,29 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
             // Date Input
             TextField(
               controller: dateController,
+              readOnly: true,
               decoration: const InputDecoration(
                 labelText: "Tanggal Booking",
                 border: OutlineInputBorder(),
+                suffixIcon: Icon(Icons.calendar_today),
               ),
+              onTap: () async {
+                DateTime? pickedDate = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime.now(),
+                  firstDate: DateTime(2024),
+                  lastDate: DateTime(2030),
+                );
+
+                if (pickedDate != null) {
+                  String formatted =
+                      "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+
+                  setState(() {
+                    dateController.text = formatted;
+                  });
+                }
+              },
             ),
 
             const SizedBox(height: 24),
