@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class DoctorDetailPage extends StatefulWidget {
   final Map<String, String> doctor;
@@ -14,6 +16,44 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
   final dateController = TextEditingController();
 
   List<Map<String, String>> bookings = [];
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    dateController.dispose();
+    super.dispose();
+  }
+
+  Future<void> saveBookings() async {
+    final prefs = await SharedPreferences.getInstance();
+    String doctorId = widget.doctor["name"] ?? "generic";
+    await prefs.setString("bookings_$doctorId", jsonEncode(bookings));
+  }
+
+  Future<void> loadBookings() async {
+    final prefs = await SharedPreferences.getInstance();
+    String doctorId = widget.doctor["name"] ?? "generic";
+    String? data = prefs.getString("bookings_$doctorId");
+
+    if (data != null) {
+      try {
+        final List<dynamic> decodedData = jsonDecode(data);
+        setState(() {
+          bookings = decodedData
+              .map((e) => Map<String, String>.from(e))
+              .toList();
+        });
+      } catch (e) {
+        print("Error loading data: $e");
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadBookings();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,12 +108,8 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
                 );
 
                 if (pickedDate != null) {
-                  String formatted =
+                  dateController.text =
                       "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-
-                  setState(() {
-                    dateController.text = formatted;
-                  });
                 }
               },
             ),
@@ -98,6 +134,7 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
                   setState(() {
                     bookings.add({"name": name, "date": date});
                   });
+                  saveBookings();
 
                   nameController.clear();
                   dateController.clear();
@@ -138,6 +175,7 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
                           setState(() {
                             bookings.removeAt(index);
                           });
+                          saveBookings();
                         },
                       ),
                     ),
