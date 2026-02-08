@@ -15,12 +15,42 @@ class MyApp extends StatelessWidget {
 }
 
 class HomePage extends StatelessWidget {
-  final List<Map<String, String>> doctors = [
-    {"name": "Dr. Wonwoo", "specialist": "Dokter Umum"},
-    {"name": "Dr. Jin", "specialist": "Dokter Gigi"},
-    {"name": "Dr. Martin", "specialist": "Dokter Anak"},
-    {"name": "Dr. Dowoon", "specialist": "Dokter Mata"},
-    {"name": "Dr. Sehun", "specialist": "Dokter Kulit"},
+  final List<Map<String, dynamic>> doctors = [
+    {
+      "name": "Dr. Brian",
+      "specialist": "Dokter Umum",
+      "days": [1, 2, 3, 4, 5, 6],
+      "start": 8,
+      "end": 16,
+    },
+    {
+      "name": "Dr. Jin",
+      "specialist": "Dokter Gigi",
+      "days": [1, 3, 5],
+      "start": 13,
+      "end": 17,
+    },
+    {
+      "name": "Dr. Martin",
+      "specialist": "Dokter Anak",
+      "days": [2, 4, 6],
+      "start": 8,
+      "end": 12,
+    },
+    {
+      "name": "Dr. Mark",
+      "specialist": "Dokter Mata",
+      "days": [1, 3, 5],
+      "start": 9,
+      "end": 13,
+    },
+    {
+      "name": "Dr. Wisnu",
+      "specialist": "Dokter Kulit",
+      "days": [1, 2, 3, 4, 5],
+      "start": 10,
+      "end": 16,
+    },
   ];
 
   @override
