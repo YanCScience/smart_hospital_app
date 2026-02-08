@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import 'history_page.dart';
 
 class DoctorDetailPage extends StatefulWidget {
   final Map<String, String> doctor;
@@ -149,11 +150,29 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
               ),
             ),
 
-            const SizedBox(height: 30),
-
-            const Text(
-              "Riwayat Booking",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.history),
+                label: const Text("Lihat Riwayat Booking"),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => HistoryPage(
+                        bookings: bookings,
+                        onDelete: (index) {
+                          setState(() {
+                            bookings.removeAt(index);
+                          });
+                          saveBookings();
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
 
             const SizedBox(height: 10),
