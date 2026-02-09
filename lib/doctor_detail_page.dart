@@ -94,7 +94,7 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
 
     if (name.isEmpty || date.isEmpty || selectedTime.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Lengkapi nama, tanggal, dan jam!")),
+        const SnackBar(content: Text("Silakan isi nama, tanggal, dan jam")),
       );
       return;
     }
@@ -107,6 +107,25 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
     if (hour < start || hour >= end) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Dokter tidak tersedia di jam tersebut")),
+      );
+      return;
+    }
+
+    DateTime selectedDate = getNextFromWeekday(days.first);
+    if (!days.contains(selectedDate.weekday)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Dokter tidak praktik di hari tersebut")),
+      );
+      return;
+    }
+
+    bool alreadyBooked = bookings.any(
+      (b) => b["date"] == dateController.text && b["time"] == selectedTime,
+    );
+
+    if (alreadyBooked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Maaf, jadwal di jam ini sudah penuh")),
       );
       return;
     }
@@ -144,7 +163,7 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
                   children: [
                     const CircleAvatar(
                       radius: 50,
-                      child: const Icon(Icons.local_hospital, size: 40),
+                      child: Icon(Icons.local_hospital, size: 40),
                     ),
 
                     const SizedBox(height: 16),
@@ -203,15 +222,31 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
-                children: timeSlots
-                    .map(
-                      (time) => ChoiceChip(
-                        label: Text(time),
-                        selected: selectedTime == time,
-                        onSelected: (_) => setState(() => selectedTime = time),
-                      ),
-                    )
-                    .toList(),
+                children: timeSlots.map((time) {
+                  bool isBooked = bookings.any(
+                    (b) =>
+                        b["date"] == dateController.text && b["time"] == time,
+                  );
+
+                  return ChoiceChip(
+                    label: Text(time),
+                    selected: selectedTime == time,
+                    onSelected: isBooked
+                        ? null
+                        : (selected) {
+                            setState(() => selectedTime = time);
+                          },
+                    selectedColor: Colors.blue,
+                    disabledColor: Colors.red.withValues(alpha: 0.3),
+                    labelStyle: TextStyle(
+                      color: isBooked
+                          ? Colors.red
+                          : (selectedTime == time
+                                ? Colors.white
+                                : Colors.black),
+                    ),
+                  );
+                }).toList(),
               ),
 
               const SizedBox(height: 24),
